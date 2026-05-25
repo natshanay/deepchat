@@ -1,0 +1,66 @@
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config();
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+app.use(cors());
+app.use(express.json());
+
+// Simple chat endpoint
+app.post('/api/chat', async (req, res) => {
+  try {
+    const { messages } = req.body;
+    const userMessage = messages && messages.length > 0 
+      ? messages[messages.length - 1].content 
+      : "Hello";
+    
+    console.log(`[${new Date().toISOString()}] Message: ${userMessage}`);
+    
+    // Simple mock response for now
+    const responseText = `?? AI Response:\n\nYou said: "${userMessage}"\n\nYour AI chat app is working perfectly! This is a mock response. To get real AI responses, you can:\n\n1. Get a free API key from Hugging Face (hf.co/join)\n2. Use Cohere free tier (dashboard.cohere.com)\n3. Add OpenAI API key\n\nYour app structure is ready!`;
+    
+    res.json({
+      choices: [{
+        message: { content: responseText }
+      }]
+    });
+    
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Health check
+app.get('/health', (req, res) => {
+  res.json({ 
+    status: 'OK', 
+    message: 'AI Chat Hub API is running!',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Root endpoint
+app.get('/', (req, res) => {
+  res.json({
+    name: 'AI Chat Hub API',
+    version: '1.0.0',
+    status: 'running',
+    endpoints: {
+      chat: 'POST /api/chat',
+      health: 'GET /health'
+    }
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`\n========================================`);
+  console.log(`?? AI Chat Hub API is running!`);
+  console.log(`========================================`);
+  console.log(`?? URL: http://localhost:${PORT}`);
+  console.log(`?? Chat: POST http://localhost:${PORT}/api/chat`);
+  console.log(`??  Health: http://localhost:${PORT}/health`);
+  console.log(`========================================\n`);
+});
